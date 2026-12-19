@@ -2,30 +2,31 @@
 
 Sito dei messaggi quotidiani di fede e avvicinamento alla Torà. Tutto in ebraico, pubblicato gratis con GitHub Pages sul dominio **מסרמהלב.com** (in forma tecnica: `xn--5dbfygar3c.com`).
 
-## Come aggiungere il messaggio del giorno
+## Come pubblicare il messaggio del giorno
 
-1. Apri il file **`messages.js`** su GitHub e clicca la matita (Edit).
-2. Copia un blocco come questo e incollalo subito sotto `window.MESSAGES = [`:
+**Dal telefono (consigliato):** apri **https://xn--5dbfygar3c.com/admin/**, incolla il testo e premi **פרסום באתר**. Il messaggio va online in circa 2 minuti, e subito dopo il pulsante **שליחה לקבוצה בוואטסאפ** apre WhatsApp con testo e link già pronti. Dalla stessa pagina si possono modificare o eliminare i messaggi recenti.
 
-   ```js
-   {
-     date: "2026-12-20",
-     title: "titolo breve",
-     text: `testo del messaggio
+La prima volta la pagina chiede un **codice di accesso** (token GitHub), che resta salvato solo su quel telefono. Per crearlo:
+1. https://github.com/settings/personal-access-tokens/new
+2. Nome: `mesermehalev-admin`, Expiration: la più lunga disponibile
+3. Repository access → **Only select repositories** → `mesermehalev-site`
+4. Permissions → Repository permissions → **Contents: Read and write**
+5. Generate token, copia il codice (`github_pat_...`) e incollalo nella pagina /admin/
 
-   un altro paragrafo`
-   },
-   ```
-3. Clicca **Commit changes**. Dopo 1-2 minuti il messaggio è online.
+Se il codice scade o il telefono viene perso: revocalo su https://github.com/settings/personal-access-tokens e creane uno nuovo.
 
-Il sito ordina i messaggi per data da solo, mostra la data ebraica e gregoriana, e ogni messaggio ha i pulsanti per condividerlo su WhatsApp e copiarne il link.
+**A mano:** i messaggi sono nel file `messages.json` (lista di `{id, date, title, text}`).
 
-## Impostazioni (in cima a `messages.js`)
+Nel testo funziona la formattazione di WhatsApp: `*grassetto*`, `_corsivo_`, `~barrato~`.
+
+## Impostazioni (`config.js`)
 
 - `whatsappGroup`: il link di invito al gruppo WhatsApp. Se è vuoto il pulsante non appare.
 
 ## File
 
+- `admin/` – pagina privata per pubblicare i messaggi
+- `messages.json` – tutti i messaggi
 - `index.html` – home: ultimo messaggio, messaggi recenti, "chi siamo", invito al gruppo
 - `messages.html` – archivio completo con ricerca
 - `style.css`, `app.js` – grafica (rosa e verde del logo) e funzionamento

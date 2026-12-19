@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>פרסום מסר · מסר מהלב</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Varela+Round&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .admin { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+  .admin h1 { color: var(--pink); text-align: center; margin: 8px 0 4px; }
+  .admin .sub { text-align: center; color: var(--green); margin: 0 0 20px; }
+  .admin .logo { display: block; width: 90px; margin: 0 auto; }
+  label { display: block; font-weight: 700; color: var(--green); margin: 14px 0 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+  input[type=text], input[type=date], input[type=password], textarea {
+    width: 100%; font: inherit; padding: 12px 14px; border-radius: 14px;
+    border: 2px solid var(--green-soft); background: #fff; color: var(--ink);
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--green-logo); }
+  textarea { min-height: 260px; line-height: 1.7; resize: vertical; }
+  .big { width: 100%; justify-content: center; font-size: 1.15rem; padding: 14px 18px; margin-top: 16px; }
+  .btn.pink { background: var(--pink); color: #fff; }
+  .btn.ghost { background: #fff; border: 2px solid var(--green-soft); }
+  .btn.danger { background: #fdecec; color: #c0392b; }
+  .btn[disabled] { opacity: 0.6; cursor: wait; }
+  .box { background: #fff; border-radius: 22px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px; }
+  .ok { border-top: 5px solid #25d366; text-align: center; }
+  .ok h2 { color: #1a9e4b; margin-bottom: 6px; }
+  .err { color: #c0392b; font-weight: 700; margin-top: 10px; white-space: pre-wrap; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .item { border-bottom: 1px solid var(--green-soft); padding: 12px 0; }
+  .item:last-child { border-bottom: 0; }
+  .item .d { color: var(--muted); font-size: 0.9rem; }
+  .item .t { font-weight: 700; color: var(--green); }
+  .item .x { color: var(--ink); font-size: 0.95rem; white-space: pre-line; max-height: 4.8em; overflow: hidden; }
+  .item .actions .btn { padding: 6px 14px; font-size: 0.9rem; }
+  .edit-banner { background: var(--pink-soft); color: #d9606a; font-weight: 700; border-radius: 14px; padding: 8px 14px; margin-bottom: 4px; }
+  .small-link { display: block; text-align: center; margin-top: 18px; color: var(--muted); font-size: 0.9rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="admin">
+  <img class="logo" src="/heart-small.webp" alt="">
+  <h1>פרסום מסר</h1>
+  <p class="sub">כותבים פעם אחת, וזה עולה לאתר ונשלח לקבוצה</p>
+
+  <!-- חיבור ראשוני -->
+  <section id="setup" class="box" hidden>
+    <h2>חיבור ראשוני</h2>
+    <p>יש להדביק כאן פעם אחת את קוד הגישה (מתחיל ב־<code dir="ltr">github_pat_</code>). הקוד נשמר רק בטלפון הזה.</p>
+    <label for="token">קוד גישה</label>
+    <input id="token" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
+    <button id="saveToken" class="btn pink big" type="button">התחברות</button>
+    <div id="setupErr" class="err"></div>
+  </section>
+
+  <!-- הצלחה -->
+  <section id="done" class="box ok" hidden>
+    <h2>המסר פורסם! ✔</h2>
+    <p>הוא יופיע באתר תוך כשתי דקות.<br>עכשיו אפשר לשלוח אותו לקבוצה:</p>
+    <a id="waSend" class="btn wa big" target="_blank" rel="noopener" href="#">שליחה לקבוצה בוואטסאפ</a>
+    <button id="copyText" class="btn ghost big" type="button">העתקת הטקסט עם הקישור</button>
+    <button id="newMsg" class="btn big" type="button">כתיבת מסר חדש</button>
+  </section>
+
+  <!-- טופס -->
+  <section id="editor" class="box" hidden>
+    <div id="editBanner" class="edit-banner" hidden>עריכת מסר קיים</div>
+    <label for="text">המסר <span class="hint">(אפשר להדביק ישר מוואטסאפ)</span></label>
+    <textarea id="text" placeholder="הדביקי או כתבי כאן את המסר של היום..."></textarea>
+    <label for="title">כותרת <span class="hint">(לא חובה)</span></label>
+    <input id="title" type="text" placeholder="למשל: גם זו לטובה">
+    <div class="row">
+      <div>
+        <label for="date">תאריך</label>
+        <input id="date" type="date">
+      </div>
+    </div>
+    <button id="publish" class="btn pink big" type="button">פרסום באתר</button>
+    <button id="cancelEdit" class="btn ghost big" type="button" hidden>ביטול עריכה</button>
+    <div id="err" class="err"></div>
+  </section>
+
+  <!-- מסרים אחרונים -->
+  <section id="recentBox" class="box" hidden>
+    <h2>מסרים אחרונים</h2>
+    <div id="list"></div>
+  </section>
+
+  <a class="small-link" href="/" target="_blank">לצפייה באתר</a>
+  <a id="logout" class="small-link" href="#">ניתוק מהטלפון הזה</a>
+</main>
+
+<script>
+(function () {
+  var REPO = "simonlevi56-ctrl/mesermehalev-site";
+  var FILE = "messages.json";
+  var BRANCH = "main";
+  var API = "https://api.github.com/repos/" + REPO + "/contents/" + FILE;
+  var SITE_URL = location.origin;
+  var KEY = "mmh_token";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var token = localStorage.getItem(KEY) || "";
+  var messages = [];
+  var sha = null;
+  var editingId = null;
+  var lastPublished = null;
+
+  function today() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function b64decode(b64) {
+    var bin = atob(b64.replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function gh(url, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({
+      "Authorization": "Bearer " + token,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    }, opts.headers || {});
+    return fetch(url, opts).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw { auth: true, status: r.status };
+      if (!r.ok) return r.text().then(function (t) { throw { status: r.status, body: t }; });
+      return r.json();
+    });
+  }
+
+  function load() {
+    return gh(API + "?ref=" + BRANCH + "&t=" + Date.now(), { cache: "no-store" }).then(function (j) {
+      sha = j.sha;
+      if (j.content) return b64decode(j.content);
+      // file grande (>1MB): scarica in formato raw
+      return fetch(API + "?ref=" + BRANCH, {
+        headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github.raw+json" },
+        cache: "no-store"
+      }).then(function (r) { return r.text(); });
+    }).then(function (txt) {
+      messages = JSON.parse(txt || "[]");
+      sortMessages();
+      renderList();
+    });
+  }
+
+  function sortMessages() {
+    messages.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (a.id || "") < (b.id || "") ? 1 : -1;
+    });
+  }
+
+  function save(commitMsg) {
+    sortMessages();
+    var body = {
+      message: commitMsg,
+      content: b64encode(JSON.stringify(messages, null, 2) + "\n"),
+      sha: sha,
+      branch: BRANCH
+    };
+    return gh(API, { method: "PUT", body: JSON.stringify(body) }).then(function (j) {
+      sha = j.content.sha;
+      renderList();
+    });
+  }
+
+  // Esegue una modifica sui messaggi più recenti dal server; se nel frattempo
+  // il file è cambiato (409), ricarica e riprova una volta.
+  function mutate(fn, commitMsg) {
+    return load().then(function () {
+      fn();
+      return save(commitMsg);
+    }).catch(function (e) {
+      if (e && e.status === 409) {
+        return load().then(function () { fn(); return save(commitMsg); });
+      }
+      throw e;
+    });
+  }
+
+  function newId(date) {
+    var used = messages.filter(function (m) { return m.date === date; }).length;
+    var letters = "abcdefghijklmnopqrstuvwxyz";
+    var id;
+    var n = used;
+    do { id = date + "-" + (n < 26 ? letters[n] : "x" + n); n++; }
+    while (messages.some(function (m) { return m.id === id; }));
+    return id;
+  }
+
+  function linkFor(m) { return SITE_URL + "/messages.html#m-" + m.id; }
+  function shareText(m) {
+    return (m.title ? "*" + m.title + "*\n\n" : "") + m.text.trim() + "\n\n" + linkFor(m);
+  }
+
+  function showError(el, e) {
+    if (e && e.auth) {
+      el.textContent = "קוד הגישה לא תקין או שפג תוקפו. יש לבקש מסימון קוד חדש.";
+    } else if (e && e.status) {
+      el.textContent = "משהו השתבש (" + e.status + "). נסי שוב בעוד רגע.";
+    } else {
+      el.textContent = "אין חיבור לאינטרנט? נסי שוב בעוד רגע.";
+    }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function renderList() {
+    var box = $("recentBox");
+    var list = $("list");
+    var items = messages.slice(0, 15);
+    box.hidden = !items.length;
+    list.innerHTML = items.map(function (m) {
+      return '<div class="item" data-id="' + esc(m.id) + '">' +
+        '<div class="d">' + esc(m.date) + "</div>" +
+        (m.title ? '<div class="t">' + esc(m.title) + "</div>" : "") +
+        '<div class="x">' + esc(m.text) + "</div>" +
+        '<div class="actions">' +
+        '<button class="btn" type="button" data-act="edit">עריכה</button>' +
+        '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(shareText(m)) + '">שליחה</a>' +
+        '<button class="btn danger" type="button" data-act="del">מחיקה</button>' +
+        "</div></div>";
+    }).join("");
+  }
+
+  function resetForm() {
+    editingId = null;
+    $("text").value = "";
+    $("title").value = "";
+    $("date").value = today();
+    $("editBanner").hidden = true;
+    $("cancelEdit").hidden = true;
+    $("publish").textContent = "פרסום באתר";
+    $("err").textContent = "";
+  }
+
+  function showEditor() {
+    $("setup").hidden = true;
+    $("done").hidden = true;
+    $("editor").hidden = false;
+  }
+
+  function start() {
+    if (!token) {
+      $("setup").hidden = false;
+      $("editor").hidden = true;
+      $("recentBox").hidden = true;
+      $("logout").hidden = true;
+      return;
+    }
+    $("logout").hidden = false;
+    resetForm();
+    showEditor();
+    load().catch(function (e) {
+      if (e && e.auth) {
+        localStorage.removeItem(KEY);
+        token = "";
+        start();
+        showError($("setupErr"), e);
+      } else {
+        showError($("err"), e);
+      }
+    });
+  }
+
+  $("saveToken").addEventListener("click", function () {
+    var t = $("token").value.trim();
+    if (!t) return;
+    token = t;
+    var btn = this;
+    btn.disabled = true;
+    $("setupErr").textContent = "";
+    load().then(function () {
+      localStorage.setItem(KEY, token);
+      $("token").value = "";
+      start();
+    }).catch(function (e) {
+      token = "";
+      showError($("setupErr"), e);
+    }).then(function () { btn.disabled = false; });
+  });
+
+  $("publish").addEventListener("click", function () {
+    var text = $("text").value.replace(/\r\n/g, "\n").trim();
+    var title = $("title").value.trim();
+    var date = $("date").value || today();
+    $("err").textContent = "";
+    if (!text) { $("err").textContent = "צריך לכתוב או להדביק את המסר."; return; }
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = "מפרסם...";
+    var msg;
+    var wasEditing = !!editingId;
+    var editId = editingId;
+    mutate(function () {
+      if (editId) {
+        msg = messages.filter(function (m) { return m.id === editId; })[0];
+        if (!msg) throw { status: 404 };
+        msg.text = text; msg.title = title; msg.date = date;
+      } else {
+        msg = { id: newId(date), date: date, title: title, text: text };
+        messages.unshift(msg);
+      }
+    }, (wasEditing ? "עריכת מסר " : "מסר חדש ") + date).then(function () {
+      lastPublished = msg;
+      $("waSend").href = "https://wa.me/?text=" + encodeURIComponent(shareText(msg));
+      $("editor").hidden = true;
+      $("done").hidden = false;
+      resetForm();
+      window.scrollTo(0, 0);
+    }).catch(function (e) {
+      showError($("err"), e);
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = editingId ? "שמירת שינויים" : "פרסום באתר";
+    });
+  });
+
+  $("cancelEdit").addEventListener("click", resetForm);
+
+  $("newMsg").addEventListener("click", function () { resetForm(); showEditor(); });
+
+  $("copyText").addEventListener("click", function () {
+    if (!lastPublished) return;
+    var t = shareText(lastPublished);
+    var btn = this;
+    navigator.clipboard.writeText(t).then(function () {
+      btn.textContent = "הועתק ✔";
+      setTimeout(function () { btn.textContent = "העתקת הטקסט עם הקישור"; }, 2000);
+    });
+  });
+
+  $("list").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-act]");
+    if (!b) return;
+    var id = b.closest(".item").getAttribute("data-id");
+    var m = messages.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    if (b.getAttribute("data-act") === "edit") {
+      editingId = id;
+      $("text").value = m.text;
+      $("title").value = m.title || "";
+      $("date").value = m.date;
+      $("editBanner").hidden = false;
+      $("cancelEdit").hidden = false;
+      $("publish").textContent = "שמירת שינויים";
+      showEditor();
+      window.scrollTo(0, 0);
+      return;
+    }
+    // Eliminazione in due tocchi: il primo chiede conferma sul pulsante stesso
+    if (!b.dataset.confirm) {
+      b.dataset.confirm = "1";
+      b.textContent = "בטוחה? למחוק";
+      setTimeout(function () {
+        if (b.isConnected) { delete b.dataset.confirm; b.textContent = "מחיקה"; }
+      }, 4000);
+      return;
+    }
+    b.disabled = true;
+    b.textContent = "מוחק...";
+    mutate(function () {
+      messages = messages.filter(function (x) { return x.id !== id; });
+    }, "מחיקת מסר " + m.date).catch(function (e) {
+      showError($("err"), e);
+      renderList();
+    });
+  });
+
+  $("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    localStorage.removeItem(KEY);
+    token = "";
+    start();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
