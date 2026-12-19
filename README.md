@@ -28,6 +28,7 @@ Il sito ordina i messaggi per data da solo, mostra la data ebraica e gregoriana,
 
 - `index.html` – home: ultimo messaggio, messaggi recenti, "chi siamo", invito al gruppo
 - `messages.html` – archivio completo con ricerca
-- `style.css`, `app.js` – grafica e funzionamento
+- `style.css`, `app.js` – grafica (rosa e verde del logo) e funzionamento
+- `logo.webp`, `favicon.ico`, `heart-small.webp` – logo e favicon (solo il cuore)
 - `CNAME` – il dominio per GitHub Pages
 - `.github/workflows/deploy-pages.yml` – pubblicazione automatica a ogni modifica
